@@ -1,5 +1,5 @@
 # ----------- STAGE 1: Build -----------
-FROM node:26.15.0-alpine3.24 AS base
+FROM node:26.15.1-alpine3.24 AS base
 WORKDIR /app
 
 # ----------- STAGE 2: Deps -----------
