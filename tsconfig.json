@@ -5,7 +5,6 @@
     "moduleResolution": "nodenext",
 
     "resolveJsonModule": true,
-    "esModuleInterop": true,
     "allowImportingTsExtensions": true,
 
     "strict": true,
