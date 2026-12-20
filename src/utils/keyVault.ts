@@ -1,20 +1,29 @@
 import { DefaultAzureCredential } from '@azure/identity'
 import { SecretClient } from '@azure/keyvault-secrets'
+import { envVariables } from '#/environment/index.ts'
 
 type KeyVaultParams = {
-  vaultName: string
   key: string
+  vaultName?: string
 }
 
-export const getSecret = async ({ vaultName, key }: KeyVaultParams): Promise<string | undefined> => {
-  const credential = new DefaultAzureCredential({
+let credential: DefaultAzureCredential | undefined
+const secretClients = new Map<string, SecretClient>()
+
+const getSecretClient = (vaultName: string): SecretClient => {
+  credential ??= new DefaultAzureCredential({
     requiredEnvVars: ['AZURE_TOKEN_CREDENTIALS'],
   })
 
-  const url = `https://${vaultName}.vault.azure.net`
+  let client = secretClients.get(vaultName)
+  if (!client) {
+    client = new SecretClient(`https://${vaultName}.vault.azure.net`, credential)
+    secretClients.set(vaultName, client)
+  }
+  return client
+}
 
-  const client = new SecretClient(url, credential)
-  const { value } = await client.getSecret(key)
-
+export const getSecret = async ({ key, vaultName = envVariables.KEY_VAULT_NAME }: KeyVaultParams): Promise<string | undefined> => {
+  const { value } = await getSecretClient(vaultName).getSecret(key)
   return value
 }

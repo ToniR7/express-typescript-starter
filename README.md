@@ -100,7 +100,7 @@ The documentation can be viewed using any OpenAPI/Swagger UI tool or integrated 
 
 ### 🔑 Secrets Management
 
-- **Azure Key Vault Integration**: Securely manage secrets using [azure/identity](https://www.npmjs.com/package/@azure/identity) and [azure/keyvault-secrets](https://www.npmjs.com/package/@azure/keyvault-secrets)
+- **Azure Key Vault Integration**: Securely manage secrets using [azure/identity](https://www.npmjs.com/package/@azure/identity) and [azure/keyvault-secrets](https://www.npmjs.com/package/@azure/keyvault-secrets). `getSecret({ key })` reads from the vault set in `KEY_VAULT_NAME` (or pass `vaultName` to target another one), reusing a single credential and one cached client per vault. Authentication uses the credential selected by `AZURE_TOKEN_CREDENTIALS` (`AzureCliCredential` locally, `WorkloadIdentityCredential` in AKS, where the client ID is read from `AZURE_CLIENT_ID`)
 
 ### 🐳 Deployment
 

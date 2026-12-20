@@ -13,7 +13,6 @@ const envSchema = z
     CLIENT_ENTERPRISE_APPLICATION_ID: z.string().trim().min(1),
     SERVER_ENTERPRISE_APPLICATION_ID: z.string().trim().min(1),
     KEY_VAULT_NAME: z.string().trim().min(1),
-    KEY_VAULT_CLIENT_ID: z.string().trim().min(1),
   })
   .refine(({ NODE_ENV, AUTH_DISABLED }) => !(NODE_ENV === 'production' && AUTH_DISABLED), {
     message: 'AUTH_DISABLED cannot be enabled in production',

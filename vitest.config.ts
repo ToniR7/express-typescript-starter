@@ -10,7 +10,7 @@ export default defineConfig(({ mode }) => ({
       enabled: false,
       reporter: ['text', 'lcov', 'html'],
       include: ['src/**/*.ts'],
-      exclude: ['src/app.ts', 'src/utils/keyVault.ts', 'src/utils/testUtils/**', 'src/models/**', 'src/openapi/**', 'src/typings/**', 'src/**/index.ts'],
+      exclude: ['src/app.ts', 'src/utils/testUtils/**', 'src/models/**', 'src/openapi/**', 'src/typings/**', 'src/**/index.ts'],
     },
     env: loadEnv(mode, import.meta.dirname, ''),
     bail: 1,
