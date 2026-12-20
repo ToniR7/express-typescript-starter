@@ -1,15 +1,12 @@
 import type { NextFunction, Request, Response } from 'express'
-import type { JwtHeader, SigningKeyCallback, VerifyOptions } from 'jsonwebtoken'
-import type { JwtPayload } from 'jwt-decode'
+import type { JWTPayload } from 'jose'
 
-import JsonWebToken from 'jsonwebtoken'
-import JwksClient from 'jwks-rsa'
-import { jwtDecode } from 'jwt-decode'
+import { createRemoteJWKSet, decodeJwt, errors, jwtVerify } from 'jose'
 import { envVariables } from '#/environment/index.ts'
 import { ApiError } from '#/errors/apiError.ts'
 import { obtainRoleAndDivision } from '#/utils/authentication.ts'
 
-type JwtPayloadExtended = JwtPayload &
+type JwtPayloadExtended = JWTPayload &
   Partial<{
     company: string
     groupId: Array<string>
@@ -25,43 +22,59 @@ type JwtPayloadExtended = JwtPayload &
     ver: string
   }>
 
-// Higher-Order Function: this function takes tenantId as an argument and returns a new function that performs the actual work of fetching the public key.
-const getPublicKey =
-  (tenantId: string) =>
-  async (header: JwtHeader, callback: SigningKeyCallback): Promise<void> => {
-    const jwksClient = JwksClient({
-      jwksUri: `https://login.microsoftonline.com/${tenantId}/discovery/v2.0/keys`,
-    })
+const { TENANT_ID } = envVariables
+const JWKS_INFRASTRUCTURE_ERROR_CODES = new Set([errors.JOSEError.code, errors.JWKSInvalid.code, errors.JWKSTimeout.code])
+const jwks = createRemoteJWKSet(new URL(`https://login.microsoftonline.com/${TENANT_ID}/discovery/v2.0/keys`))
 
-    try {
-      const key = await jwksClient.getSigningKey(header.kid)
-      const signingKey = key.getPublicKey()
-      callback(null, signingKey)
-    } catch (error) {
-      if (error instanceof Error) {
-        callback(error)
-      }
-      callback(new Error('Error fetching public key'))
-    }
+const extractBearerToken = (authorization?: string): string | undefined => {
+  const [scheme, token, ...rest] = authorization?.trim().split(/\s+/) ?? []
+  if (scheme?.toLowerCase() !== 'bearer' || !token || rest.length > 0) {
+    return undefined
+  }
+  return token
+}
+
+const verifyToken = async (token: string): Promise<JwtPayloadExtended> => {
+  const { AUTH_DISABLED, CLIENT_ENTERPRISE_APPLICATION_ID, SERVER_ENTERPRISE_APPLICATION_ID } = envVariables
+
+  if (AUTH_DISABLED) {
+    return decodeJwt<JwtPayloadExtended>(token)
   }
 
-// Middleware to validate JWT token
-const validateJwtToken = async (req: Request, _res: Response, next: NextFunction): Promise<void> => {
-  const { CLIENT_ENTERPRISE_APPLICATION_ID, SERVER_ENTERPRISE_APPLICATION_ID, TENANT_ID, AUTH_DISABLED } = envVariables
-  const {
-    headers: { authorization },
-  } = req
+  const { payload } = await jwtVerify<JwtPayloadExtended>(token, jwks, {
+    algorithms: ['RS256'],
+    audience: [CLIENT_ENTERPRISE_APPLICATION_ID, SERVER_ENTERPRISE_APPLICATION_ID],
+    issuer: `https://login.microsoftonline.com/${TENANT_ID}/v2.0`,
+  })
+  return payload
+}
 
-  const token = authorization?.split(' ')[1]
+const isInvalidTokenError = (error: unknown): error is errors.JOSEError => error instanceof errors.JOSEError && !JWKS_INFRASTRUCTURE_ERROR_CODES.has(error.code)
+
+export const authenticationMiddleware = async (req: Request, _res: Response, next: NextFunction): Promise<void> => {
+  const token = extractBearerToken(req.headers.authorization)
 
   if (!token) {
     throw ApiError.unauthorizedError({
       message: 'token.authorization.missing',
-      logMessage: 'Unauthorized - Token not provided',
+      logMessage: 'Unauthorized - Bearer token not provided',
     })
   }
 
-  const { upn, preferred_username, company, roles } = jwtDecode<JwtPayloadExtended>(token)
+  let payload: JwtPayloadExtended
+  try {
+    payload = await verifyToken(token)
+  } catch (error) {
+    if (isInvalidTokenError(error)) {
+      throw ApiError.unauthorizedError({
+        message: 'token.authorization.invalid',
+        logMessage: `Unauthorized - Invalid token. Error: ${error.message}`,
+      })
+    }
+    throw error
+  }
+
+  const { upn, preferred_username, company, roles } = payload
   const { role, division } = obtainRoleAndDivision(roles)
 
   req.jwt = {
@@ -71,28 +84,5 @@ const validateJwtToken = async (req: Request, _res: Response, next: NextFunction
     role,
   }
 
-  if (AUTH_DISABLED) {
-    return next()
-  }
-
-  const validationOptions: VerifyOptions = {
-    audience: [CLIENT_ENTERPRISE_APPLICATION_ID, SERVER_ENTERPRISE_APPLICATION_ID], // string, regular expression or a list of strings and/or regular expressions for the aud field into payload section
-    issuer: `https://login.microsoftonline.com/${TENANT_ID}/v2.0`, // string or array of strings of valid values for the iss field into payload section
-  }
-
-  JsonWebToken.verify(token, getPublicKey(TENANT_ID), validationOptions, (error) => {
-    if (error) {
-      return next(
-        ApiError.unauthorizedError({
-          message: 'token.authorization.invalid',
-          logMessage: `Unauthorized - Invalid token. Error: ${error.message}`,
-        }),
-      )
-    }
-    next()
-  })
-}
-
-export const authenticationMiddleware = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-  await validateJwtToken(req, res, next)
+  next()
 }

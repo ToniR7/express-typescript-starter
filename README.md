@@ -21,7 +21,7 @@ A production-ready Express.js boilerplate built with TypeScript, designed to pro
 - **CORS protection**: Manage cross-origin requests with [cors](https://www.npmjs.com/package/cors)
 - **Helmet**: Help secure Express apps by setting HTTP response headers with [helmet](https://www.npmjs.com/package/helmet)
 - **Rate limiting**: Safeguard the API against excessive requests and potential DDoS attacks with efficient middleware provided by [express-rate-limit](https://www.npmjs.com/package/express-rate-limit)
-- **Secure authentication**: Robust JWT-based authentication implemented using [jsonwebtoken](https://www.npmjs.com/package/jsonwebtoken), [jwks-rsa](https://www.npmjs.com/package/jwks-rsa) and [jwt-decode](https://www.npmjs.com/package/jwt-decode). Public keys are fetched from Microsoft’s identity platform, tokens are decoded and verified, and user informations (like `username` and `groups`) are extracted. Tokens are validated against audience and issuer claims to ensure only authorized clients can access the API.
+- **Secure authentication**: Robust JWT-based authentication implemented using [jose](https://www.npmjs.com/package/jose). Bearer tokens are verified (RS256 only) against public keys fetched and cached from Microsoft’s identity platform, then validated against audience and issuer claims to ensure only authorized clients can access the API. User informations (like `username` and `groups`) are extracted from the verified payload only.
 
 ### 💻 Code Quality
 
