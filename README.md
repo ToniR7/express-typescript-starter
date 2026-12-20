@@ -168,10 +168,10 @@ project-name/
 │   ├── middlewares/          # Express middleware functions (authentication, validation, error handling, rate limit)
 │   ├── models/               # Schemas definition (Zod schemas with OpenAPI extensions)
 │   ├── openapi/              # OpenAPI documentation generation
-│   ├── routes/               # API route definitions
+│   ├── routes/               # API route definitions (publicRouter and protectedRouter in routers.ts)
 │   ├── typings/              # TypeScript type definitions and interfaces
-│   ├── utils/                # Utility functions and helper modules
-│   └── app.ts                # Entry point of the application, initializes the server
+│   ├── utils/                # Utility functions and helper modules (createApp builds the Express app)
+│   └── app.ts                # Entry point of the application, starts the server
 │
 ├── .commitlintrc             # Commitlint configuration (Conventional Commits)
 ├── .dockerignore             # Files and directories to exclude from Docker builds
@@ -192,6 +192,26 @@ project-name/
 ├── tsconfig.json             # TypeScript configuration for development and tooling
 ├── vitest.config.ts          # Vitest configuration for running tests
 ```
+
+### Adding routes
+
+`createApp()` (in `src/utils/appInitialization.ts`) builds the app by running three grouped steps in a fixed order:
+
+1. `setAppConfigurations`: security, parsing, rate limiting and logging middlewares
+2. `setAppRoutes`: public routes → authentication → protected routes
+3. `setErrorHandlers`: 404 and error handlers
+
+To add an endpoint, mount its router on the right one in `src/routes/routers.ts`:
+
+```ts
+export const publicRouter: Router = Router()
+publicRouter.use('/healthz', healthzRouter)
+
+export const protectedRouter: Router = Router()
+protectedRouter.use('/users', usersRouter) // requires a valid Bearer token
+```
+
+In tests, register test-only endpoints on `protectedRouter` (or `publicRouter`) and call `createApp()` to get the full middleware stack around them. Vitest isolates modules per test file, so these routes don't leak into other test files.
 
 ## 🧩 Scripts
 

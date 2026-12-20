@@ -2,12 +2,12 @@ import type { Express, Response } from 'express'
 import type { ApiResponse } from '#/models/responses.ts'
 import type { TypedRequest } from '#/typings/express.d.ts'
 
-import express from 'express'
 import { StatusCodes } from 'http-status-codes'
 import request from 'supertest'
 import { envVariables } from '#/environment/environmentVariables.ts'
 import { validateZodHandler } from '#/middlewares/schemaValidator.ts'
-import { setAppConfigurations, setAppRoutes, setErrorHandlers } from '#/utils/appInitialization.ts'
+import { protectedRouter } from '#/routes/index.ts'
+import { createApp } from '#/utils/appInitialization.ts'
 import { FAKE_JWT_TOKEN } from '#/utils/testUtils/constants.ts'
 import { testBodySchema, testHeaderSchema, testParamsSchema, testQuerySchema } from '#/utils/testUtils/models.ts'
 
@@ -20,11 +20,7 @@ describe('Schema validation middleware', () => {
     envVariables.AUTH_DISABLED = false
   })
 
-  const app: Express = express()
-  setAppConfigurations(app)
-  setAppRoutes(app)
-
-  app.get(
+  protectedRouter.get(
     '/validate-schema-with-header',
     validateZodHandler({
       headerSchema: testHeaderSchema,
@@ -37,7 +33,7 @@ describe('Schema validation middleware', () => {
     },
   )
 
-  app.get(
+  protectedRouter.get(
     '/validate-schema-without-header',
     validateZodHandler({
       paramsSchema: testParamsSchema,
@@ -48,7 +44,7 @@ describe('Schema validation middleware', () => {
       res.status(StatusCodes.OK).send({ message: 'validated schema without header' })
     },
   )
-  setErrorHandlers(app)
+  const app: Express = createApp()
 
   describe('GET /validate-schema-with-header', () => {
     it('should return a 400 status code (invalid header)', async () => {

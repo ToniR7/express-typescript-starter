@@ -1,6 +1,5 @@
 import type { Express } from 'express'
 
-import express from 'express'
 import { StatusCodes } from 'http-status-codes'
 import request from 'supertest'
 
@@ -9,13 +8,8 @@ const createApp = async (env: Record<string, string>): Promise<Express> => {
   for (const [key, value] of Object.entries(env)) {
     vi.stubEnv(key, value)
   }
-  const { setAppConfigurations, setAppRoutes, setErrorHandlers } = await import('#/utils/appInitialization.ts')
-
-  const app = express()
-  setAppConfigurations(app)
-  setAppRoutes(app)
-  setErrorHandlers(app)
-  return app
+  const { createApp } = await import('#/utils/appInitialization.ts')
+  return createApp()
 }
 
 describe('Rate limiter', () => {

@@ -3,12 +3,12 @@ import type * as Jose from 'jose'
 import type { CryptoKey, JWTVerifyGetKey } from 'jose'
 import type { ApiResponse } from '#/models/responses.ts'
 
-import express from 'express'
 import { StatusCodes } from 'http-status-codes'
 import { SignJWT, createLocalJWKSet, errors, exportJWK, generateKeyPair } from 'jose'
 import request from 'supertest'
 import { envVariables } from '#/environment/environmentVariables.ts'
-import { setAppConfigurations, setAppRoutes, setErrorHandlers } from '#/utils/appInitialization.ts'
+import { protectedRouter } from '#/routes/index.ts'
+import { createApp } from '#/utils/appInitialization.ts'
 import { FAKE_JWT_TOKEN } from '#/utils/testUtils/constants.ts'
 
 const jwksResolver = vi.hoisted(() => ({
@@ -25,14 +25,10 @@ vi.mock('jose', async (importOriginal) => ({
 const KEY_ID = 'test-key'
 
 describe('Authentication middleware', () => {
-  const app: Express = express()
-  setAppConfigurations(app)
-  setAppRoutes(app)
-
-  app.get('/authenticated-api', (req: Request, res: Response) => {
+  protectedRouter.get('/authenticated-api', (req: Request, res: Response) => {
     res.status(StatusCodes.OK).send({ message: 'API is authenticated', jwt: req.jwt })
   })
-  setErrorHandlers(app)
+  const app: Express = createApp()
 
   let signingKey: CryptoKey
   let localKeySet: JWTVerifyGetKey

@@ -1,13 +1,13 @@
 import type { Express, NextFunction, Request, Response } from 'express'
 import type { ApiResponse } from '#/models/responses.ts'
 
-import express from 'express'
 import { StatusCodes } from 'http-status-codes'
 import request from 'supertest'
 import { envVariables } from '#/environment/environmentVariables.ts'
 import { ApiError } from '#/errors/apiError.ts'
 import { errorsMiddleware, notFoundMiddleware } from '#/middlewares/index.ts'
-import { setAppConfigurations, setAppRoutes, setErrorHandlers } from '#/utils/appInitialization.ts'
+import { protectedRouter } from '#/routes/index.ts'
+import { createApp } from '#/utils/appInitialization.ts'
 import { FAKE_JWT_TOKEN } from '#/utils/testUtils/constants.ts'
 
 describe('errorsMiddleware', () => {
@@ -618,13 +618,10 @@ describe('notFoundMiddleware', () => {
 })
 
 describe('Error handlers', () => {
-  const app: Express = express()
-  setAppConfigurations(app)
-  setAppRoutes(app)
-  app.post('/echo', (req: Request, res: Response) => {
+  protectedRouter.post('/echo', (req: Request, res: Response) => {
     res.status(StatusCodes.OK).json(req.body)
   })
-  setErrorHandlers(app)
+  const app: Express = createApp()
 
   afterEach(() => {
     envVariables.AUTH_DISABLED = false

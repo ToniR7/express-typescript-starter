@@ -1,12 +1,11 @@
 import type { Express } from 'express'
 import type { Server } from 'node:http'
 
-import express from 'express'
 import { envVariables } from '#/environment/index.ts'
 import { logger } from '#/logger/logger.ts'
-import { getIPv4Addresses, registerShutdownHandlers, setAppConfigurations, setAppRoutes, setErrorHandlers } from '#/utils/index.ts'
+import { createApp, getIPv4Addresses, registerShutdownHandlers } from '#/utils/index.ts'
 
-const initServer = (app: Express): void => {
+const startServer = (app: Express): void => {
   const { PORT } = envVariables
 
   const server: Server = app.listen(PORT, () => {
@@ -18,13 +17,5 @@ const initServer = (app: Express): void => {
   registerShutdownHandlers(server)
 }
 
-const startApp = (): void => {
-  const app = express()
-
-  setAppConfigurations(app)
-  setAppRoutes(app)
-  setErrorHandlers(app)
-  initServer(app)
-}
-
-startApp()
+const app: Express = createApp()
+startServer(app)

@@ -5,7 +5,7 @@ import express from 'express'
 import helmet from 'helmet'
 import { apiRequestLogger, apiResponseLogger } from '#/logger/utils.ts'
 import { authenticationMiddleware, bodyParserMiddleware, errorsMiddleware, notFoundMiddleware, rateLimiter } from '#/middlewares/index.ts'
-import { healthzRouter } from '#/routes/index.ts'
+import { protectedRouter, publicRouter } from '#/routes/index.ts'
 
 export const setAppConfigurations = (app: Express): void => {
   app.use(helmet())
@@ -19,11 +19,21 @@ export const setAppConfigurations = (app: Express): void => {
 
 export const setAppRoutes = (app: Express): void => {
   app.use(bodyParserMiddleware)
-  app.use('/healthz', healthzRouter)
-  app.use(authenticationMiddleware)
+  app.use(publicRouter)
+  app.use(authenticationMiddleware, protectedRouter)
 }
 
 export const setErrorHandlers = (app: Express): void => {
   app.use(notFoundMiddleware)
   app.use(errorsMiddleware)
+}
+
+export const createApp = (): Express => {
+  const app = express()
+
+  setAppConfigurations(app)
+  setAppRoutes(app)
+  setErrorHandlers(app)
+
+  return app
 }
