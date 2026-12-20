@@ -13,7 +13,7 @@ A production-ready Express.js boilerplate built with TypeScript, designed to pro
 - **Schema validation**: Ensure the integrity of incoming requests (query params, body) using [zod](https://www.npmjs.com/package/zod)
 - **Environment Variable Management**: Ensures all required environment variables are present and properly validated using [zod](https://www.npmjs.com/package/zod)
 - **Error handling**: Comprehensive error management system
-- **Signal handling**: Gracefully handles OS signals like `SIGTERM` and `SIGINT` to ensure proper cleanup and shutdown of the application
+- **Signal handling**: Gracefully handles OS signals like `SIGTERM` and `SIGINT`: the server stops accepting new connections, waits for in-flight requests to complete (forcing exit after a 10s timeout), and shuts down with a non-zero exit code on unhandled rejections or uncaught exceptions
 - **API Documentation**: Automatic OpenAPI/Swagger documentation generation using [zod-openapi](https://www.npmjs.com/package/zod-openapi), seamlessly integrated with Zod schemas to provide always up-to-date API documentation
 
 ### 🔒 Security Features

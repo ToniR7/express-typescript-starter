@@ -4,7 +4,7 @@ import type { Server } from 'node:http'
 import express from 'express'
 import { envVariables } from '#/environment/index.ts'
 import { logger } from '#/logger/logger.ts'
-import { getIPv4Addresses, setAppConfigurations, setAppRoutes, shutdown } from '#/utils/index.ts'
+import { getIPv4Addresses, registerShutdownHandlers, setAppConfigurations, setAppRoutes } from '#/utils/index.ts'
 
 const initServer = (app: Express): void => {
   const { PORT } = envVariables
@@ -15,8 +15,7 @@ const initServer = (app: Express): void => {
     }
   })
 
-  process.on('SIGINT', async () => shutdown(server))
-  process.on('SIGTERM', async () => shutdown(server))
+  registerShutdownHandlers(server)
 }
 
 const startApp = (): void => {
