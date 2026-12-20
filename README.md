@@ -20,7 +20,8 @@ A production-ready Express.js boilerplate built with TypeScript, designed to pro
 
 - **CORS protection**: Manage cross-origin requests with [cors](https://www.npmjs.com/package/cors)
 - **Helmet**: Help secure Express apps by setting HTTP response headers with [helmet](https://www.npmjs.com/package/helmet)
-- **Rate limiting**: Safeguard the API against excessive requests and potential DDoS attacks with efficient middleware provided by [express-rate-limit](https://www.npmjs.com/package/express-rate-limit)
+- **Rate limiting**: Safeguard the API against excessive requests and potential DDoS attacks with efficient middleware provided by [express-rate-limit](https://www.npmjs.com/package/express-rate-limit). The window and limit are configurable via `RATE_LIMIT_WINDOW_MS` and `RATE_LIMIT_MAX`, and `/healthz` is excluded so liveness probes are never throttled
+  > Counters are stored in memory per instance: with multiple replicas each client effectively gets `RATE_LIMIT_MAX × replicas` requests per window. If you need a global limit, plug a shared [store](https://express-rate-limit.mintlify.app/reference/stores) (e.g. Redis) into `src/middlewares/rateLimiter.ts`.
 - **Secure authentication**: Robust JWT-based authentication implemented using [jose](https://www.npmjs.com/package/jose). Bearer tokens are verified (RS256 only) against public keys fetched and cached from Microsoft’s identity platform, then validated against audience and issuer claims to ensure only authorized clients can access the API. User informations (like `username` and `groups`) are extracted from the verified payload only.
 
 ### 💻 Code Quality
