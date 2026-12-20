@@ -47,7 +47,7 @@ const getPublicKey =
 
 // Middleware to validate JWT token
 const validateJwtToken = async (req: Request, _res: Response, next: NextFunction): Promise<void> => {
-  const { CLIENT_ENTERPRISE_APPLICATION_ID, SERVER_ENTERPRISE_APPLICATION_ID, TENANT_ID, NODE_ENV } = envVariables
+  const { CLIENT_ENTERPRISE_APPLICATION_ID, SERVER_ENTERPRISE_APPLICATION_ID, TENANT_ID, AUTH_DISABLED } = envVariables
   const {
     headers: { authorization },
   } = req
@@ -71,7 +71,7 @@ const validateJwtToken = async (req: Request, _res: Response, next: NextFunction
     role,
   }
 
-  if (NODE_ENV !== 'production') {
+  if (AUTH_DISABLED) {
     return next()
   }
 

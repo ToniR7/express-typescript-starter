@@ -118,6 +118,7 @@ The documentation can be viewed using any OpenAPI/Swagger UI tool or integrated 
    ```
 2. Install dependecies: `npm install`
 3. Set up your environment variables (you can use the `.env.test` file as a reference to create your own `.env` file)
+   > JWT signatures are always verified. For local development without a real Entra ID token, set `AUTH_DISABLED=true` to skip signature verification. This flag is rejected at startup when `NODE_ENV=production`.
 4. Run the development server: `npm run dev`
 
 ### Development with Docker

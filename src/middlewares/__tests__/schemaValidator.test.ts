@@ -5,12 +5,21 @@ import type { TypedRequest } from '#/typings/express.d.ts'
 import express from 'express'
 import { StatusCodes } from 'http-status-codes'
 import request from 'supertest'
+import { envVariables } from '#/environment/environmentVariables.ts'
 import { validateZodHandler } from '#/middlewares/schemaValidator.ts'
 import { setAppConfigurations, setAppRoutes } from '#/utils/appInitialization.ts'
 import { FAKE_JWT_TOKEN } from '#/utils/testUtils/constants.ts'
 import { testBodySchema, testHeaderSchema, testParamsSchema, testQuerySchema } from '#/utils/testUtils/models.ts'
 
 describe('Schema validation middleware', () => {
+  beforeAll(() => {
+    envVariables.AUTH_DISABLED = true
+  })
+
+  afterAll(() => {
+    envVariables.AUTH_DISABLED = false
+  })
+
   const app: Express = express()
   setAppConfigurations(app)
   setAppRoutes(app)

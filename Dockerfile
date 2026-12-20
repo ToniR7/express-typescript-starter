@@ -11,6 +11,8 @@ RUN npm ci --omit=dev --ignore-scripts
 # ----------- STAGE 3: Production -----------
 FROM base AS production
 
+ENV NODE_ENV=production
+
 RUN apk add --no-cache dumb-init
 
 COPY --from=dependencies /app/node_modules ./node_modules

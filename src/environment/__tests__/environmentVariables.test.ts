@@ -53,6 +53,7 @@ describe('Environment Variables', () => {
     expect(process.exit).not.toHaveBeenCalled()
     expect(envVariables).toEqual({
       NODE_ENV: 'production',
+      AUTH_DISABLED: false,
       AZURE_TOKEN_CREDENTIALS: 'AzureCliCredential',
       LOG_LEVEL: 'crit',
       PORT: 5010,
@@ -62,5 +63,20 @@ describe('Environment Variables', () => {
       KEY_VAULT_NAME: 'KEY_VAULT_NAME',
       KEY_VAULT_CLIENT_ID: 'KEY_VAULT_CLIENT_ID',
     })
+  })
+
+  it('should exit with error when AUTH_DISABLED is enabled in production', async () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    vi.stubEnv('AUTH_DISABLED', 'true')
+
+    await import('#/environment/environmentVariables.ts')
+
+    expect(process.exit).toHaveBeenCalledWith(1)
+    expect(vi.mocked(console.error).mock.calls[0]).toEqual([
+      'Invalid environment variables:\n',
+      {
+        AUTH_DISABLED: ['AUTH_DISABLED cannot be enabled in production'],
+      },
+    ])
   })
 })
