@@ -1,0 +1,14 @@
+name: Setup
+description: Set up Node.js from .nvmrc with npm cache and install dependencies
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@v7
+      with:
+        node-version-file: .nvmrc
+        cache: npm
+    - name: Install dependencies
+      shell: bash
+      run: npm ci

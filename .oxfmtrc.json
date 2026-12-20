@@ -1,6 +1,7 @@
 {
   "arrowParens": "always",
   "bracketSpacing": true,
+  "ignorePatterns": ["docs/openapi/**"],
   "sortImports": {
     "groups": [
       "type-import",

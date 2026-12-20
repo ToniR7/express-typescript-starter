@@ -147,8 +147,9 @@ The development container runs `npm run dev`, so changes under `src/` restart th
 project-name/
 │
 ├── .github/                  # GitHub configuration
+│   ├── actions/setup/        # Composite action: Node.js setup with npm cache and npm ci
 │   └── workflows/            # GitHub Actions workflow definitions
-│       └── ci.yml            # CI pipeline (lint, security scan, typecheck, test)
+│       └── ci.yml            # CI pipeline (lint, typecheck, test, audit, openapi, docker, security scan)
 │
 ├── .husky/                   # Git hooks managed by Husky
 │   ├── pre-commit            # Pre-commit hook (tests, linting, audit, typecheck)
@@ -265,18 +266,23 @@ In tests, register test-only endpoints on `protectedRouter` (or `publicRouter`) 
 This project includes a **CI Pipeline** (`.github/workflows/ci.yml`) that runs automatically on:
 
 - **Push** to `main` or `develop` branches
-- **Pull requests** targeting `main` or `develop` (on open and synchronize events)
+- **Pull requests** targeting `main` or `develop` (on open, synchronize and reopen events)
+
+Workflow permissions default to read-only (`contents: read`), and a new push to the same branch cancels the run still in progress. Jobs that need dependencies use the local composite action `.github/actions/setup`, which sets up Node.js from `.nvmrc` with npm caching and runs `npm ci`.
 
 ### Jobs
 
-| Job               | Description                                                                                                              |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| **lint**          | Installs dependencies and runs `npm run lint` to check code quality with oxlint                                          |
-| **security-scan** | Runs [CodeQL](https://github.com/github/codeql-action) static analysis for TypeScript to detect security vulnerabilities |
-| **typecheck**     | Runs `npm typecheck` to ensure the codebase has no TypeScript type errors                                                |
-| **test**          | Runs `npm test` to execute the full test suite with Vitest                                                               |
+| Job               | Description                                                                                                                                      |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **lint**          | Runs `npm run lint` (oxlint) and `npm run format:check` (oxfmt)                                                                                  |
+| **typecheck**     | Runs `npm run typecheck` to ensure the codebase has no TypeScript type errors                                                                    |
+| **test**          | Runs `npm run test:coverage` to execute the full test suite with Vitest and report coverage                                                      |
+| **audit**         | Runs `npm audit` against the lockfile to detect vulnerable dependencies                                                                          |
+| **openapi**       | Regenerates the OpenAPI documentation and fails if `docs/openapi/` differs from the committed files                                              |
+| **docker**        | Builds the production `Dockerfile` to catch image build failures                                                                                 |
+| **security-scan** | Runs [CodeQL](https://github.com/github/codeql-action) static analysis for JavaScript/TypeScript (the only job granted `security-events: write`) |
 
-All four jobs run **in parallel** since they have no dependencies on each other, providing fast feedback on pull requests.
+All jobs run **in parallel** since they have no dependencies on each other, providing fast feedback on pull requests.
 
 ## 👊🏻 Contributing
 

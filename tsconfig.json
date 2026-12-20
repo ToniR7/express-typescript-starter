@@ -3,11 +3,11 @@
     "target": "es2025",
     "module": "nodenext",
     "moduleResolution": "nodenext",
-  
+
     "resolveJsonModule": true,
     "esModuleInterop": true,
     "allowImportingTsExtensions": true,
-    
+
     "strict": true,
     "noImplicitReturns": true,
     "noUncheckedIndexedAccess": true,
@@ -19,7 +19,7 @@
     "noEmit": true,
     "skipLibCheck": true,
     "erasableSyntaxOnly": true,
-    
+
     "types": ["node", "vitest/globals"]
   }
 }
