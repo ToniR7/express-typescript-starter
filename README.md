@@ -104,7 +104,7 @@ The documentation can be viewed using any OpenAPI/Swagger UI tool or integrated 
 
 ### 🐳 Deployment
 
-- **Docker support**: Containerization for easy deployment
+- **Docker support**: Multi-stage production image with production-only dependencies, no tests or test utilities, application files owned by root and read-only, running as the unprivileged `node` user (UID `1000`, numeric so Kubernetes `runAsNonRoot` can verify it). Node runs as PID 1 and handles `SIGTERM`/`SIGINT` itself for graceful shutdown
 
 ### 📚 Additional Libraries
 

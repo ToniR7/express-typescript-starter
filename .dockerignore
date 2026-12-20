@@ -1,8 +1,15 @@
+.env*
+.git
+.github
+.husky
 .vscode
 coverage
 dist
 docs
 node_modules
+
+src/**/__tests__
+src/utils/testUtils
 
 vitest.*
 .oxlint*

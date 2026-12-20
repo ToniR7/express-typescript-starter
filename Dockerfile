@@ -1,8 +1,8 @@
-# ----------- STAGE 1: Build -----------
+# ----------- STAGE 1: Base -----------
 FROM node:26.15.1-alpine3.24 AS base
 WORKDIR /app
 
-# ----------- STAGE 2: Deps -----------
+# ----------- STAGE 2: Production dependencies -----------
 FROM base AS dependencies
 
 COPY package*.json ./
@@ -13,18 +13,12 @@ FROM base AS production
 
 ENV NODE_ENV=production
 
-RUN apk add --no-cache dumb-init
-
 COPY --from=dependencies /app/node_modules ./node_modules
-COPY package*.json ./
+COPY package.json ./
 COPY src ./src
 
-RUN addgroup -S appgroup -g 1001 \
- && adduser -S appuser -u 1001 -G appgroup \
- && chown -R appuser:appgroup /app
- 
-USER appuser
+USER 1000:1000
 
 EXPOSE 5010
 
-CMD ["dumb-init", "node", "src/app.ts"]
+CMD ["node", "src/app.ts"]
