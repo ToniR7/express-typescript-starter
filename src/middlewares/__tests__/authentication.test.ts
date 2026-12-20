@@ -8,7 +8,7 @@ import { StatusCodes } from 'http-status-codes'
 import { SignJWT, createLocalJWKSet, errors, exportJWK, generateKeyPair } from 'jose'
 import request from 'supertest'
 import { envVariables } from '#/environment/environmentVariables.ts'
-import { setAppConfigurations, setAppRoutes } from '#/utils/appInitialization.ts'
+import { setAppConfigurations, setAppRoutes, setErrorHandlers } from '#/utils/appInitialization.ts'
 import { FAKE_JWT_TOKEN } from '#/utils/testUtils/constants.ts'
 
 const jwksResolver = vi.hoisted(() => ({
@@ -32,6 +32,7 @@ describe('Authentication middleware', () => {
   app.get('/authenticated-api', (req: Request, res: Response) => {
     res.status(StatusCodes.OK).send({ message: 'API is authenticated', jwt: req.jwt })
   })
+  setErrorHandlers(app)
 
   let signingKey: CryptoKey
   let localKeySet: JWTVerifyGetKey

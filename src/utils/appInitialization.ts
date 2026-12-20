@@ -4,7 +4,7 @@ import cors from 'cors'
 import express from 'express'
 import helmet from 'helmet'
 import { apiRequestLogger, apiResponseLogger } from '#/logger/utils.ts'
-import { authenticationMiddleware, bodyParserMiddleware, errorsMiddleware, rateLimiter } from '#/middlewares/index.ts'
+import { authenticationMiddleware, bodyParserMiddleware, errorsMiddleware, notFoundMiddleware, rateLimiter } from '#/middlewares/index.ts'
 import { healthzRouter } from '#/routes/index.ts'
 
 export const setAppConfigurations = (app: Express): void => {
@@ -21,5 +21,9 @@ export const setAppRoutes = (app: Express): void => {
   app.use(bodyParserMiddleware)
   app.use('/healthz', healthzRouter)
   app.use(authenticationMiddleware)
+}
+
+export const setErrorHandlers = (app: Express): void => {
+  app.use(notFoundMiddleware)
   app.use(errorsMiddleware)
 }

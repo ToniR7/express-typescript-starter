@@ -12,7 +12,7 @@ A production-ready Express.js boilerplate built with TypeScript, designed to pro
 - **Logging**: Advanced logging with [winston](https://www.npmjs.com/package/winston) and [morgan](https://www.npmjs.com/package/morgan)
 - **Schema validation**: Ensure the integrity of incoming requests (query params, body) using [zod](https://www.npmjs.com/package/zod)
 - **Environment Variable Management**: Ensures all required environment variables are present and properly validated using [zod](https://www.npmjs.com/package/zod)
-- **Error handling**: Comprehensive error management system
+- **Error handling**: Comprehensive error management system: `ApiError` responses, client errors such as malformed JSON or oversized payloads keep their 4xx status (`request-error`), unknown routes return a JSON 404 (`route.not-found`), and anything else returns a generic 500 (`unexpected-error`)
 - **Signal handling**: Gracefully handles OS signals like `SIGTERM` and `SIGINT`: the server stops accepting new connections, waits for in-flight requests to complete (forcing exit after a 10s timeout), and shuts down with a non-zero exit code on unhandled rejections or uncaught exceptions
 - **API Documentation**: Automatic OpenAPI/Swagger documentation generation using [zod-openapi](https://www.npmjs.com/package/zod-openapi), seamlessly integrated with Zod schemas to provide always up-to-date API documentation
 

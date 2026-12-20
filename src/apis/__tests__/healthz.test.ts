@@ -4,7 +4,7 @@ import type { ApiResponse } from '#/models/responses.ts'
 import express from 'express'
 import { StatusCodes } from 'http-status-codes'
 import request from 'supertest'
-import { setAppConfigurations, setAppRoutes } from '#/utils/index.ts'
+import { setAppConfigurations, setAppRoutes, setErrorHandlers } from '#/utils/index.ts'
 
 const ENDPOINT = '/healthz'
 
@@ -12,6 +12,7 @@ describe(`GET ${ENDPOINT}`, () => {
   const app: Express = express()
   setAppConfigurations(app)
   setAppRoutes(app)
+  setErrorHandlers(app)
 
   it('should return a 400 status code (ZodValidationError - invalid query schema)', async () => {
     const { status, body } = await request(app).get(ENDPOINT).query({ test: 'test' })

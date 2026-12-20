@@ -7,7 +7,7 @@ import { StatusCodes } from 'http-status-codes'
 import request from 'supertest'
 import { envVariables } from '#/environment/environmentVariables.ts'
 import { validateZodHandler } from '#/middlewares/schemaValidator.ts'
-import { setAppConfigurations, setAppRoutes } from '#/utils/appInitialization.ts'
+import { setAppConfigurations, setAppRoutes, setErrorHandlers } from '#/utils/appInitialization.ts'
 import { FAKE_JWT_TOKEN } from '#/utils/testUtils/constants.ts'
 import { testBodySchema, testHeaderSchema, testParamsSchema, testQuerySchema } from '#/utils/testUtils/models.ts'
 
@@ -48,6 +48,7 @@ describe('Schema validation middleware', () => {
       res.status(StatusCodes.OK).send({ message: 'validated schema without header' })
     },
   )
+  setErrorHandlers(app)
 
   describe('GET /validate-schema-with-header', () => {
     it('should return a 400 status code (invalid header)', async () => {
