@@ -112,6 +112,8 @@ The documentation can be viewed using any OpenAPI/Swagger UI tool or integrated 
 
 ## 🚀 Getting Started
 
+> Requires Node.js `>=26.15.1` (see `engines` in `package.json`; with nvm, run `nvm use` to pick the version from `.nvmrc`).
+
 1. Clone the repository
    ```sh
    git clone https://github.com/ToniR7/express-typescript-starter.git

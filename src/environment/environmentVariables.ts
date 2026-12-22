@@ -8,7 +8,7 @@ const envSchema = z
     LOG_LEVEL: z.enum(['crit', 'error', 'warn', 'info', 'debug']).default('info'),
     RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(60_000),
     RATE_LIMIT_MAX: z.coerce.number().int().positive().default(100),
-    PORT: z.coerce.number().positive().max(65536, 'Port should be >= 0 and < 65536').default(5010),
+    PORT: z.coerce.number().int().min(1).max(65535, 'Port should be between 1 and 65535').default(5010),
     TENANT_ID: z.string().trim().min(1),
     CLIENT_ENTERPRISE_APPLICATION_ID: z.string().trim().min(1),
     SERVER_ENTERPRISE_APPLICATION_ID: z.string().trim().min(1),

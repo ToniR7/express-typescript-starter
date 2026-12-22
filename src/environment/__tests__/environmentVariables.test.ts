@@ -15,7 +15,7 @@ describe('Environment Variables', () => {
   })
 
   it('should exit with error when environment validation fails', async () => {
-    vi.stubEnv('PORT', '70000')
+    vi.stubEnv('PORT', '65536')
 
     await import('#/environment/environmentVariables.ts')
 
@@ -24,7 +24,7 @@ describe('Environment Variables', () => {
     expect(vi.mocked(console.error).mock.calls[0]).toEqual([
       'Invalid environment variables:\n',
       {
-        PORT: ['Port should be >= 0 and < 65536'],
+        PORT: ['Port should be between 1 and 65535'],
       },
     ])
   })
